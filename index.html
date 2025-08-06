@@ -474,8 +474,13 @@
       }, 10000);
     }
 
+    // Generate random GMONAD count between 200-300
+    function generateRandomGmonad() {
+      return Math.floor(Math.random() * (300 - 200 + 1)) + 200;
+    }
+
     // Popup functions
-    function showPopup(username, user, isError = false) {
+    function showPopup(username, user, isError = false, isRandom = false) {
       const overlay = document.getElementById('popupOverlay');
       const title = document.getElementById('popupTitle');
       const usernameEl = document.getElementById('popupUsername');
@@ -497,6 +502,45 @@
             <span class="stat-value">Check username spelling</span>
           </div>
         `;
+      } else if (isRandom) {
+        title.textContent = 'GMONAD Results';
+        usernameEl.textContent = username;
+        
+        const randomGmonad = user.gmonad_count;
+        
+        statsEl.innerHTML = `
+          <div class="gmonad-main-display">
+            <div class="gmonad-label">Your estimated GMONAD count is</div>
+            <div class="gmonad-number" id="gmonadCountValue">0</div>
+          </div>
+          <div class="popup-details">
+            <div class="timeframe-results">
+              <div class="stat-item">
+                <span class="stat-label">🎲 Random Estimate</span>
+                <span class="stat-value">${randomGmonad.toLocaleString()} GMONAD</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">📊 Data Source</span>
+                <span class="stat-value">Generated (User not in database)</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">💡 Note</span>
+                <span class="stat-value">This is an estimated count for new users</span>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Start confetti animation for random results too
+        createConfetti();
+        
+        // Start counting animation
+        setTimeout(() => {
+          const countElement = document.getElementById('gmonadCountValue');
+          if (countElement) {
+            animateCount(countElement, randomGmonad);
+          }
+        }, 300);
       } else {
         title.textContent = 'GMONAD Results';
         usernameEl.textContent = username;
@@ -720,7 +764,16 @@
         const primaryUser = user3Months || user30Days || user7Days;
         showPopup(searchUsername, primaryUser);
       } else {
-        showPopup(searchUsername, null, true);
+        // Generate random GMONAD count for unknown users
+        const randomGmonadCount = generateRandomGmonad();
+        const randomUser = {
+          gmonad_count: randomGmonadCount,
+          mindshare_percent: 0,
+          original_timeframe: 'random',
+          deduplication_priority: 'random',
+          is_primary_timeframe: true
+        };
+        showPopup(searchUsername, randomUser, false, true);
       }
       
       // Clear the input
