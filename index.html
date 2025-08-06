@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gmonad Counter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 60px 40px 60px; /* Add more top and bottom padding */
+      border-bottom: 2px solid #6C2EFF;
+      margin-bottom: 0; /* Remove extra gap below the border */
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .logo-img {
+      height: 48px;
+      vertical-align: middle;
+      display: block;
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 400;
+      text-align: right;
+    }
+    .center-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 70vh;
+    }
+    .form-container {
+      border: 3px solid #6C2EFF;
+      padding: 40px 60px;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 600px;
+    }
+    .form-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+
+
+
+    .input-row {
+      display: flex;
+      width: 100%;
+    }
+    .username-input {
+      background: #232127;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      padding: 16px 20px;
+      flex: 1;
+      outline: none;
+      font-family: 'Space Mono', monospace;
+    }
+    .count-btn {
+      background: #6C2EFF;
+      color: #fff;
+      border: none;
+      font-size: 1.5rem;
+      padding: 0 32px;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      font-weight: 400;
+      transition: background 0.2s;
+    }
+    .count-btn:hover {
+      background: #4b1eb3;
+    }
+    @media (max-width: 700px) {
+      .form-container {
+        min-width: 90vw;
+        padding: 30px 10px;
+      }
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 30px 10px 0 10px;
+      }
+    }
+
+    /* Custom Popup Modal Styles */
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .popup-modal {
+      background: #1a1a1a;
+      border: 3px solid #6C2EFF;
+      border-radius: 12px;
+      padding: 40px;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      animation: popupSlideIn 0.3s ease-out;
+      box-shadow: 0 20px 60px rgba(108, 46, 255, 0.3);
+    }
+
+    @keyframes popupSlideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #6C2EFF;
+      padding-bottom: 15px;
+    }
+
+    .popup-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #6C2EFF;
+      margin: 0;
+    }
+
+    .popup-close {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+
+    .popup-close:hover {
+      background: #6C2EFF;
+    }
+
+    .popup-content {
+      color: #fff;
+      line-height: 1.6;
+    }
+
+    .popup-username {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: #ccc;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .gmonad-main-display {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .gmonad-label {
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 15px;
+    }
+
+    .gmonad-number {
+      font-size: 4rem;
+      font-weight: 700;
+      color: #6C2EFF;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .popup-stats {
+      display: grid;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      background: #232127;
+      border-radius: 8px;
+      border-left: 4px solid #6C2EFF;
+    }
+
+    .stat-label {
+      font-weight: 400;
+      color: #ccc;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+
+    .gmonad-count {
+      color: #6C2EFF !important;
+      font-size: 1.3rem !important;
+    }
+
+    .popup-footer {
+      text-align: center;
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid #333;
+      color: #888;
+      font-size: 0.9rem;
+    }
+
+    .error-popup .popup-modal {
+      border-color: #ff4757;
+      box-shadow: 0 20px 60px rgba(255, 71, 87, 0.3);
+    }
+
+    .error-popup .popup-title {
+      color: #ff4757;
+    }
+
+    .error-popup .stat-item {
+      border-left-color: #ff4757;
+    }
+
+    @media (max-width: 600px) {
+      .popup-modal {
+        padding: 25px;
+        margin: 20px;
+      }
+      
+      .popup-title {
+        font-size: 1.2rem;
+      }
+      
+      .popup-username {
+        font-size: 1rem;
+      }
+
+      .gmonad-label {
+        font-size: 1.2rem;
+      }
+
+      .gmonad-number {
+        font-size: 2.5rem;
+      }
+
+
+    }
+
+    /* Counting Animation */
+    .counting {
+      color: #6C2EFF !important;
+      font-weight: 700 !important;
+      animation: pulse 0.5s ease-in-out infinite alternate;
+    }
+
+    .gmonad-number.counting {
+      animation: gmonadPulse 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+
+    @keyframes gmonadPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    /* Confetti Animation */
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1001;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #6C2EFF;
+      animation: confetti-fall linear infinite;
+      top: -20px;
+    }
+
+    .confetti:nth-child(odd) {
+      background: #ff6b6b;
+      border-radius: 50%;
+    }
+
+    .confetti:nth-child(3n) {
+      background: #4ecdc4;
+      transform: rotate(45deg);
+    }
+
+    .confetti:nth-child(4n) {
+      background: #45b7d1;
+      border-radius: 50%;
+    }
+
+    .confetti:nth-child(5n) {
+      background: #f9ca24;
+    }
+
+    .confetti:nth-child(6n) {
+      background: #6c5ce7;
+      transform: rotate(45deg);
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-50px) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo"><img src="images/logo horizontal.png" alt="Monad Logo" class="logo-img"></div>
+    <div class="title">GMONADs counter by Capt. Awesome</div>
+  </div>
+  <div class="center-box">
+    <div class="form-container">
+      <div class="form-title">Enter Your Username to Count GMONADs</div>
+      
+      <form class="input-row" id="gmonadForm" autocomplete="off">
+        <input class="username-input" type="text" id="username" placeholder="Enter username..." required />
+        <button class="count-btn" type="submit">Count</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Popup Modal -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-modal">
+      <div class="popup-header">
+        <h2 class="popup-title" id="popupTitle">GMONAD Results</h2>
+        <button class="popup-close" id="popupClose">&times;</button>
+      </div>
+      <div class="popup-content">
+        <div class="popup-username" id="popupUsername"></div>
+        <div class="popup-stats" id="popupStats">
+          <!-- Stats will be dynamically inserted here -->
+        </div>
+        <div class="popup-footer">
+          Data from last 7 days • Powered by Monad
+        </div>
+      </div>
+      
+
+    </div>
+  </div>
+
+  <script>
+    // Constants - Updated pool sizes based on deduplication strategy
+    const GMONAD_POOL_7_DAYS = 1000; // Total GMONAD tweets in 7 days
+    const GMONAD_POOL_30_DAYS = 80000; // Total GMONAD tweets in 30 days
+    const GMONAD_POOL_3_MONTHS = 100000; // Total GMONAD tweets in 3 months
+    
+    let gmonadData7Days = {};
+    let gmonadData30Days = {};
+    let gmonadData3Months = {};
+
+    // Counting animation function
+    function animateCount(element, targetValue, duration = 2000) {
+      const startValue = 0;
+      const startTime = performance.now();
+      
+      element.classList.add('counting');
+      
+      function updateCount(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const currentValue = Math.floor(startValue + (targetValue - startValue) * easeOutQuart);
+        
+        element.textContent = currentValue.toLocaleString();
+        
+        if (progress < 1) {
+          requestAnimationFrame(updateCount);
+        } else {
+          element.textContent = targetValue.toLocaleString();
+          element.classList.remove('counting');
+        }
+      }
+      
+      requestAnimationFrame(updateCount);
+    }
+
+    // Confetti animation function
+    function createConfetti() {
+      const confettiContainer = document.createElement('div');
+      confettiContainer.className = 'confetti-container';
+      document.body.appendChild(confettiContainer);
+      
+      // Create confetti pieces with staggered timing
+      for (let i = 0; i < 100; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+          confettiContainer.appendChild(confetti);
+        }, Math.random() * 1000);
+      }
+      
+      // Remove confetti after 10 seconds
+      setTimeout(() => {
+        if (confettiContainer.parentNode) {
+          confettiContainer.parentNode.removeChild(confettiContainer);
+        }
+      }, 10000);
+    }
+
+    // Popup functions
+    function showPopup(username, user, isError = false) {
+      const overlay = document.getElementById('popupOverlay');
+      const title = document.getElementById('popupTitle');
+      const usernameEl = document.getElementById('popupUsername');
+      const statsEl = document.getElementById('popupStats');
+      
+      // Set popup type
+      overlay.className = isError ? 'popup-overlay error-popup' : 'popup-overlay';
+      
+      if (isError) {
+        title.textContent = 'User Not Found';
+        usernameEl.textContent = username;
+        statsEl.innerHTML = `
+          <div class="stat-item">
+            <span class="stat-label">❌ Status</span>
+            <span class="stat-value">Not Found</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">💡 Suggestion</span>
+            <span class="stat-value">Check username spelling</span>
+          </div>
+        `;
+      } else {
+        title.textContent = 'GMONAD Results';
+        usernameEl.textContent = username;
+        
+        // Get user data from all timeframes
+        const user7Days = gmonadData7Days[username];
+        const user30Days = gmonadData30Days[username];
+        const user3Months = gmonadData3Months[username];
+        
+        // Get the primary timeframe (3-month if available, otherwise 30-day, otherwise 7-day)
+        const primaryUser = user3Months || user30Days || user7Days;
+        const primaryTimeframe = user3Months ? '3_months' : (user30Days ? '30_days' : '7_days');
+        
+        statsEl.innerHTML = `
+          <div class="gmonad-main-display">
+            <div class="gmonad-label">Your 3-Month GMONAD count is</div>
+            <div class="gmonad-number" id="gmonadCountValue">0</div>
+          </div>
+          <div class="popup-details">
+            <div class="timeframe-results">
+              ${user7Days ? `
+                <div class="stat-item">
+                  <span class="stat-label">📅 7 Days</span>
+                  <span class="stat-value">${user7Days.gmonad_count.toLocaleString()} GMONAD (${user7Days.mindshare_percent.toFixed(2)}%)</span>
+                </div>
+              ` : ''}
+              ${user30Days ? `
+                <div class="stat-item">
+                  <span class="stat-label">📅 30 Days</span>
+                  <span class="stat-value">${user30Days.gmonad_count.toLocaleString()} GMONAD (${user30Days.mindshare_percent.toFixed(2)}%)</span>
+                </div>
+              ` : ''}
+              ${user3Months ? `
+                <div class="stat-item">
+                  <span class="stat-label">📅 3 Months</span>
+                  <span class="stat-value">${user3Months.gmonad_count.toLocaleString()} GMONAD (${user3Months.mindshare_percent.toFixed(2)}%)</span>
+                </div>
+              ` : ''}
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">🎯 Primary Dataset</span>
+              <span class="stat-value">${primaryTimeframe === '3_months' ? '3-Month' : (primaryTimeframe === '30_days' ? '30-Day' : '7-Day')} (${primaryUser.deduplication_priority === '3_months' ? 'Highest' : (primaryUser.deduplication_priority === '30_days' ? 'Medium' : 'Lowest')} Priority)</span>
+            </div>
+          </div>
+        `;
+        
+        // Start confetti animation for successful results
+        createConfetti();
+        
+        // Start counting animation for 3-month count (or fallback to primary)
+        setTimeout(() => {
+          const countElement = document.getElementById('gmonadCountValue');
+          if (countElement) {
+            const animationTarget = user3Months ? user3Months.gmonad_count : primaryUser.gmonad_count;
+            animateCount(countElement, animationTarget);
+          }
+        }, 300);
+      }
+      
+      overlay.style.display = 'flex';
+    }
+
+    function hidePopup() {
+      document.getElementById('popupOverlay').style.display = 'none';
+    }
+
+    // Load timeframe data directly
+    function loadTimeframeData() {
+      try {
+        // Raw data for each timeframe
+        const rawData3Months = {
+          '@keoneHD': 0.57, '@_jhunsaker': 0.45, '@cryptunez': 0.44, '@1stBenjaNAD': 0.42, '@0x_yash21': 0.37,
+          '@_gvan': 0.34, '@berzanorg': 0.32, '@zayn4pf': 0.32, '@wagmigently': 0.29, '@Dreiki10': 0.27,
+          '@alexgedevani': 0.26, '@0x_Abdul': 0.26, '@0xGrimjow': 0.25, '@kryptobaby777': 0.24, '@crexsol': 0.24,
+          '@leonardo_evmacc': 0.22, '@0xDanielx': 0.22, '@JohnWRichKid': 0.22, '@SmolMobster': 0.21, '@0xtequilaa': 0.20,
+          '@mikeinweb': 0.20, '@intern': 0.20, '@sungmo_nad': 0.19, '@orpheuzkaze': 0.19, '@FishMarketAcad': 0.19,
+          '@0x_xifeng': 0.19, '@medusa_apple': 0.19, '@KinglouiEth': 0.18, '@ThogardPvP': 0.18, '@leysbobr': 0.17,
+          '@buntyverse': 0.17, '@wyckoffweb': 0.16, '@Cassini0x': 0.16, '@andalfthegreat': 0.16, '@opendanny': 0.16,
+          '@Ferfer9992': 0.15, '@Edward__Park': 0.15, '@lulu70191243': 0.15, '@FitzYap': 0.15, '@kenobi_mon': 0.15,
+          '@clawnad9': 0.15, '@Evoyudhasamael': 0.15, '@monasex_1': 0.14, '@internbrah': 0.14, '@Auri_0x': 0.14,
+          '@1Cilineth': 0.14, '@vasdie': 0.13, '@Grantblocmates': 0.13, '@jinglingcookies': 0.13, '@0xbobaa': 0.13,
+          '@KGdotmon': 0.13, '@_Seven7777777': 0.13, '@blocash_': 0.13, '@be_kindplss': 0.13, '@billmondays': 0.13,
+          '@safas4461319': 0.13, '@rajparekh_': 0.13, '@Zeck_Sol': 0.13, '@2red': 0.12, '@BoxMrChen': 0.12,
+          '@chogstarrr': 0.12, '@puresoul0109': 0.12, '@ChaosWalk3r': 0.12, '@4ormund': 0.12, '@rsklwtf': 0.12,
+          '@Khallid4397': 0.12, '@SaddamWeb3': 0.12, '@bigchogenergy1': 0.12, '@Lewis8888888': 0.11, '@HavoMartinez': 0.11,
+          '@armaniferrante': 0.11, '@papayouleouf': 0.11, '@Yotdanz': 0.11, '@rosinxyz': 0.11, '@MadVincent666': 0.11,
+          '@notpopnad': 0.11, '@0xWenMoon': 0.11, '@0xGleader': 0.11, '@EmpireOP11': 0.11, '@lambe1981': 0.11,
+          '@michael_lwy': 0.11, '@Hagen_web3': 0.11, '@PareenL': 0.11, '@retardedquant_': 0.10, '@cozymaximalist': 0.10,
+          '@omo_oshodi_': 0.10, '@0xAmne': 0.10, '@DancingEddie_': 0.10, '@0xSins': 0.10, '@aixbt_agent': 0.10,
+          '@boyhendryko': 0.10, '@biden_money': 0.10, '@KuiGas': 0.10, '@MahTrader13': 0.10, '@naruto11eth': 0.10,
+          '@hubkotl': 0.10, '@endgamemz': 0.10, '@influencoor': 0.10, '@0xpotatoking': 0.10, '@maxyung13': 0.10
+        };
+
+        const rawData30Days = {
+          '@_jhunsaker': 0.77, '@keoneHD': 0.71, '@cryptunez': 0.68, '@_gvan': 0.45, '@intern': 0.41,
+          '@berzanorg': 0.40, '@wagmigently': 0.39, '@kryptobaby777': 0.33, '@zayn4pf': 0.32, '@Edward__Park': 0.32,
+          '@0xtequilaa': 0.28, '@Grantblocmates': 0.28, '@KinglouiEth': 0.28, '@0x_yash21': 0.28, '@0xGrimjow': 0.28,
+          '@rajparekh_': 0.27, '@mikeinweb': 0.27, '@FitzYap': 0.27, '@orpheuzkaze': 0.25, '@kenobi_mon': 0.25,
+          '@0x_xifeng': 0.24, '@SmolMobster': 0.24, '@JohnWRichKid': 0.24, '@leonardo_evmacc': 0.23, '@Yotdanz': 0.23,
+          '@medusa_apple': 0.23, '@Ferfer9992': 0.23, '@1stBenjaNAD': 0.23, '@sungmo_nad': 0.22, '@buntyverse': 0.22,
+          '@0x_Abdul': 0.22, '@SaddamWeb3': 0.22, '@0xWenMoon': 0.21, '@andalfthegreat': 0.21, '@hubkotl': 0.21,
+          '@Dreiki10': 0.21, '@ThogardPvP': 0.20, '@opendanny': 0.20, '@KGdotmon': 0.20, '@rsklwtf': 0.19,
+          '@wyckoffweb': 0.19, '@crexsol': 0.19, '@mdudas': 0.19, '@1Cilineth': 0.19, '@clawnad9': 0.19,
+          '@cozymaximalist': 0.18, '@Cassini0x': 0.18, '@Evoyudhasamael': 0.18, '@iamjustQ': 0.17, '@_Seven7777777': 0.17,
+          '@monasex_1': 0.17, '@Zeck_Sol': 0.17, '@billmondays': 0.17, '@Auri_0x': 0.17, '@vasdie': 0.17,
+          '@0xDanielx': 0.16, '@chogstarrr': 0.16, '@blocash_': 0.16, '@ChaosWalk3r': 0.16, '@puresoul0109': 0.15,
+          '@CosmaCloud': 0.15, '@sailorninis': 0.15, '@safas4461319': 0.15, '@retrodiskotek': 0.15, '@leysbobr': 0.15,
+          '@4ormund': 0.14, '@day_dream1007': 0.14, '@2red': 0.14, '@bakbar8519': 0.14, '@banditxbt': 0.14,
+          '@0xSins': 0.14, '@be_kindplss': 0.14, '@0x70626a': 0.14, '@paulnguyen_z2z': 0.14, '@0xSkilly': 0.14,
+          '@rosinxyz': 0.14, '@thisisfin_': 0.14, '@MahTrader13': 0.14, '@slmndNFT': 0.14, '@EmpireOP11': 0.14,
+          '@0xpotatoking': 0.14, '@spikynads': 0.14, '@Dogetoshi': 0.13, '@Xuegaogx': 0.13, '@zaijin338191': 0.13,
+          '@endgamemz': 0.13, '@HavoMartinez': 0.13, '@lambe1981': 0.13, '@BoxMrChen': 0.13, '@Toadster69': 0.13,
+          '@Lewis8888888': 0.13, '@velicko_aleksej': 0.13, '@jinglingcookies': 0.12, '@Beans_xyz': 0.12, '@YahyaOsi': 0.12,
+          '@barrybutterhand': 0.12, '@michael_lwy': 0.12, '@sleepy0x13': 0.12, '@0xKemal1': 0.12, '@akbacrypto': 0.12
+        };
+
+        const rawData7Days = {
+          '@_jhunsaker': 2.45, '@keoneHD': 1.75, '@cryptunez': 1.22, '@Grantblocmates': 0.91, '@berzanorg': 0.79,
+          '@0xGrimjow': 0.65, '@ThogardPvP': 0.63, '@wagmigently': 0.62, '@_gvan': 0.55, '@zayn4pf': 0.54,
+          '@0x_yash21': 0.54, '@0x_xifeng': 0.52, '@intern': 0.51, '@sungmo_nad': 0.45, '@SmolMobster': 0.43,
+          '@0xWenMoon': 0.43, '@KinglouiEth': 0.43, '@0xtequilaa': 0.42, '@Yotdanz': 0.38, '@jinglingcookies': 0.38,
+          '@orpheuzkaze': 0.38, '@mikeinweb': 0.37, '@Ferfer9992': 0.36, '@PareenL': 0.36, '@Edward__Park': 0.34,
+          '@Dreiki10': 0.34, '@andalfthegreat': 0.33, '@JohnWRichKid': 0.33, '@KGdotmon': 0.33, '@cozymaximalist': 0.32,
+          '@Xuegaogx': 0.32, '@1stBenjaNAD': 0.31, '@crexsol': 0.30, '@SaddamWeb3': 0.30, '@wyckoffweb': 0.29,
+          '@medusa_apple': 0.28, '@0xDanielx': 0.27, '@MonadPlushieHQ': 0.27, '@clawnad9': 0.27, '@Cassini0x': 0.26,
+          '@slmndNFT': 0.26, '@1Cilineth': 0.26, '@erdincsekerim': 0.26, '@0xfravashi': 0.25, '@chainyoda': 0.25,
+          '@leonardo_evmacc': 0.24, '@thedaks_png': 0.24, '@Evoyudhasamael': 0.23, '@_Seven7777777': 0.23, '@TimHaldorsson': 0.23,
+          '@0x70626a': 0.22, '@puresoul0109': 0.22, '@2red': 0.22, '@Lewis8888888': 0.22, '@4ormund': 0.22,
+          '@0x0xFeng': 0.21, '@ozzyxbt': 0.21, '@0xSins': 0.20, '@leysbobr': 0.20, '@JungleTrout': 0.20,
+          '@banditxbt': 0.20, '@MahTrader13': 0.20, '@emil_pepil': 0.20, '@0xfs7': 0.20, '@just1collins': 0.20,
+          '@boyhendryko': 0.19, '@paulnguyen_z2z': 0.19, '@toghrulmaharram': 0.19, '@BigAbdulWeb3': 0.19, '@0xVikrew': 0.19,
+          '@akbacrypto': 0.19, '@FrankieIsLost': 0.19, '@chogstarrr': 0.19, '@aztheknight': 0.19, '@Gink5814': 0.18,
+          '@michael_lwy': 0.18, '@0xastronomica': 0.18, '@glennonchain': 0.18, '@Novee_VeenoX': 0.18, '@buntyverse': 0.18,
+          '@BoxMrChen': 0.18, '@safas4461319': 0.18, '@vasdie': 0.17, '@DefipokerDegen': 0.17, '@0xGleader': 0.17,
+          '@0x_Abdul': 0.17, '@iamjustQ': 0.17, '@michh_eth': 0.17, '@meiji_ft': 0.17, '@opendanny': 0.16,
+          '@0xWoshvad': 0.16, '@retardedquant_': 0.16, '@the_viiibe': 0.16, '@MadVincent666': 0.16, '@endgamemz': 0.16,
+          '@0xKemal1': 0.16, '@Harveycww': 0.16, '@jeg6322': 0.16, '@OxTochi': 0.16, '@kenobi_mon': 0.16
+        };
+
+        // Determine deduplication priority for each user
+        const userPriority = {};
+        
+        // Assign priority: 3_months > 30_days > 7_days
+        for (const username in rawData3Months) {
+          userPriority[username] = '3_months';
+        }
+        for (const username in rawData30Days) {
+          if (!(username in userPriority)) {
+            userPriority[username] = '30_days';
+          }
+        }
+        for (const username in rawData7Days) {
+          if (!(username in userPriority)) {
+            userPriority[username] = '7_days';
+          }
+        }
+
+        // Calculate normalized GMONAD counts for each timeframe
+        function calculateGmonadCounts(rawData, pool, priorityTimeframe) {
+          const result = {};
+          const totalMindshare = Object.values(rawData).reduce((sum, percent) => sum + percent, 0);
+          
+          for (const username in rawData) {
+            const mindsharePercent = rawData[username];
+            const userShare = mindsharePercent / totalMindshare;
+            const gmonadCount = Math.round(userShare * pool);
+            
+            result[username] = {
+              mindshare_percent: mindsharePercent,
+              gmonad_count: gmonadCount,
+              original_timeframe: priorityTimeframe,
+              deduplication_priority: userPriority[username],
+              is_primary_timeframe: userPriority[username] === priorityTimeframe
+            };
+          }
+          
+          return result;
+        }
+
+        // Calculate for each timeframe
+        gmonadData7Days = calculateGmonadCounts(rawData7Days, GMONAD_POOL_7_DAYS, '7_days');
+        gmonadData30Days = calculateGmonadCounts(rawData30Days, GMONAD_POOL_30_DAYS, '30_days');
+        gmonadData3Months = calculateGmonadCounts(rawData3Months, GMONAD_POOL_3_MONTHS, '3_months');
+        
+        console.log('Timeframe data loaded successfully');
+        console.log('Users per timeframe:', {
+          '7_days': Object.keys(gmonadData7Days).length,
+          '30_days': Object.keys(gmonadData30Days).length,
+          '3_months': Object.keys(gmonadData3Months).length
+        });
+      } catch (error) {
+        console.error('Error loading timeframe data:', error);
+      }
+    }
+
+
+
+    // Initialize data loading
+    loadTimeframeData();
+
+    // Form submission
+    document.getElementById('gmonadForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      
+      if (!username) {
+        showPopup('Empty Username', null, true);
+        return;
+      }
+
+      // Add @ if not present
+      const searchUsername = username.startsWith('@') ? username : '@' + username;
+      
+      // Check if user exists in any timeframe
+      const user7Days = gmonadData7Days[searchUsername];
+      const user30Days = gmonadData30Days[searchUsername];
+      const user3Months = gmonadData3Months[searchUsername];
+      
+      if (user7Days || user30Days || user3Months) {
+        // Pass the primary user data (prioritize 3-month, then 30-day, then 7-day)
+        const primaryUser = user3Months || user30Days || user7Days;
+        showPopup(searchUsername, primaryUser);
+      } else {
+        showPopup(searchUsername, null, true);
+      }
+      
+      // Clear the input
+      document.getElementById('username').value = '';
+    });
+
+    // Close popup events
+    document.getElementById('popupClose').addEventListener('click', hidePopup);
+    document.getElementById('popupOverlay').addEventListener('click', function(e) {
+      if (e.target === this) {
+        hidePopup();
+      }
+    });
+
+    // Close popup with Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        hidePopup();
+      }
+    });
+  </script>
+</body>
+</html>
