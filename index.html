@@ -728,10 +728,14 @@
         title.textContent = 'GMONAD Results';
         usernameEl.textContent = username;
         
-        // Get user data from all timeframes
-        const user7Days = gmonadData7Days[username];
-        const user30Days = gmonadData30Days[username];
-        const user3Months = gmonadData3Months[username];
+        // Get user data from all timeframes (case-insensitive)
+        const user7DaysResult = findUserCaseInsensitive(username, gmonadData7Days);
+        const user30DaysResult = findUserCaseInsensitive(username, gmonadData30Days);
+        const user3MonthsResult = findUserCaseInsensitive(username, gmonadData3Months);
+        
+        const user7Days = user7DaysResult?.data;
+        const user30Days = user30DaysResult?.data;
+        const user3Months = user3MonthsResult?.data;
         
         // Get the primary timeframe (3-month if available, otherwise 30-day, otherwise 7-day)
         const primaryUser = user3Months || user30Days || user7Days;
@@ -924,6 +928,24 @@
     // Initialize data loading
     loadTimeframeData();
 
+    // Case-insensitive user search function
+    function findUserCaseInsensitive(searchUsername, dataObject) {
+      // First try exact match
+      if (dataObject[searchUsername]) {
+        return { username: searchUsername, data: dataObject[searchUsername] };
+      }
+      
+      // If no exact match, try case-insensitive search
+      const searchLower = searchUsername.toLowerCase();
+      for (const username in dataObject) {
+        if (username.toLowerCase() === searchLower) {
+          return { username: username, data: dataObject[username] };
+        }
+      }
+      
+      return null;
+    }
+
     // Form submission
     document.getElementById('gmonadForm').addEventListener('submit', function(e) {
       e.preventDefault();
@@ -937,15 +959,17 @@
       // Add @ if not present
       const searchUsername = username.startsWith('@') ? username : '@' + username;
       
-      // Check if user exists in any timeframe
-      const user7Days = gmonadData7Days[searchUsername];
-      const user30Days = gmonadData30Days[searchUsername];
-      const user3Months = gmonadData3Months[searchUsername];
+      // Check if user exists in any timeframe (case-insensitive)
+      const user7DaysResult = findUserCaseInsensitive(searchUsername, gmonadData7Days);
+      const user30DaysResult = findUserCaseInsensitive(searchUsername, gmonadData30Days);
+      const user3MonthsResult = findUserCaseInsensitive(searchUsername, gmonadData3Months);
       
-      if (user7Days || user30Days || user3Months) {
-        // Pass the primary user data (prioritize 3-month, then 30-day, then 7-day)
-        const primaryUser = user3Months || user30Days || user7Days;
-        showPopup(searchUsername, primaryUser);
+      if (user7DaysResult || user30DaysResult || user3MonthsResult) {
+        // Get the actual username (with correct case) and data
+        const actualUsername = user3MonthsResult?.username || user30DaysResult?.username || user7DaysResult?.username;
+        const primaryUser = user3MonthsResult?.data || user30DaysResult?.data || user7DaysResult?.data;
+        
+        showPopup(actualUsername, primaryUser);
       } else {
         // Generate random GMONAD count for unknown users
         const randomGmonadCount = generateRandomGmonad();
