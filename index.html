@@ -13,52 +13,65 @@
       color: #fff;
       font-family: 'Space Mono', monospace;
       min-height: 100vh;
+      overflow-x: hidden;
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 40px 60px 40px 60px; /* Add more top and bottom padding */
+      padding: 20px 30px;
       border-bottom: 2px solid #6C2EFF;
-      margin-bottom: 0; /* Remove extra gap below the border */
+      margin-bottom: 0;
+      flex-wrap: wrap;
+      gap: 15px;
     }
     .logo {
-      font-size: 2rem;
+      font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: 1px;
+      flex-shrink: 0;
     }
     .logo-img {
-      height: 48px;
+      height: 40px;
       vertical-align: middle;
       display: block;
+      max-width: 100%;
     }
     .title {
-      font-size: 2rem;
+      font-size: 1.2rem;
       font-weight: 400;
       text-align: right;
+      flex: 1;
+      min-width: 200px;
     }
     .center-box {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 70vh;
+      min-height: calc(100vh - 120px);
+      padding: 20px;
+      box-sizing: border-box;
     }
     .form-container {
       border: 3px solid #6C2EFF;
-      padding: 40px 60px;
+      padding: 30px 40px;
       border-radius: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 600px;
+      width: 100%;
+      max-width: 600px;
+      min-width: 300px;
+      box-sizing: border-box;
     }
     .form-title {
-      font-size: 1.5rem;
+      font-size: 1.3rem;
       font-weight: 600;
       color: #ffffff;
       margin-bottom: 2rem;
       text-align: center;
+      line-height: 1.4;
     }
 
 
@@ -67,40 +80,117 @@
     .input-row {
       display: flex;
       width: 100%;
+      gap: 0;
+      flex-wrap: nowrap;
     }
     .username-input {
       background: #232127;
       border: none;
       color: #fff;
-      font-size: 1.5rem;
+      font-size: 1.2rem;
       padding: 16px 20px;
       flex: 1;
       outline: none;
       font-family: 'Space Mono', monospace;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .count-btn {
       background: #6C2EFF;
       color: #fff;
       border: none;
-      font-size: 1.5rem;
-      padding: 0 32px;
+      font-size: 1.2rem;
+      padding: 16px 24px;
       cursor: pointer;
       font-family: 'Space Mono', monospace;
       font-weight: 400;
       transition: background 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .count-btn:hover {
       background: #4b1eb3;
     }
-    @media (max-width: 700px) {
-      .form-container {
-        min-width: 90vw;
-        padding: 30px 10px;
+
+    /* Mobile Optimizations */
+    @media (max-width: 768px) {
+      .header {
+        padding: 15px 20px;
+        text-align: center;
       }
+      .title {
+        font-size: 1rem;
+        text-align: center;
+        min-width: auto;
+      }
+      .logo {
+        font-size: 1.2rem;
+      }
+      .logo-img {
+        height: 32px;
+      }
+      .form-container {
+        padding: 25px 20px;
+        margin: 0 10px;
+        min-width: auto;
+      }
+      .form-title {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+      }
+      .username-input {
+        font-size: 1rem;
+        padding: 14px 16px;
+      }
+      .count-btn {
+        font-size: 1rem;
+        padding: 14px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
       .header {
         flex-direction: column;
-        align-items: flex-start;
-        padding: 30px 10px 0 10px;
+        gap: 10px;
+        padding: 12px 15px;
+      }
+      .title {
+        font-size: 0.9rem;
+        order: 2;
+      }
+      .logo {
+        order: 1;
+        font-size: 1rem;
+      }
+      .logo-img {
+        height: 28px;
+      }
+      .center-box {
+        padding: 15px;
+        min-height: calc(100vh - 100px);
+      }
+      .form-container {
+        padding: 20px 15px;
+        margin: 0 5px;
+        border-width: 2px;
+      }
+      .form-title {
+        font-size: 1rem;
+        margin-bottom: 1.2rem;
+      }
+      .input-row {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .username-input {
+        font-size: 0.95rem;
+        padding: 12px 14px;
+        text-align: center;
+      }
+      .count-btn {
+        font-size: 0.95rem;
+        padding: 12px 20px;
+        width: 100%;
       }
     }
 
@@ -123,12 +213,15 @@
       background: #1a1a1a;
       border: 3px solid #6C2EFF;
       border-radius: 12px;
-      padding: 40px;
+      padding: 30px;
       max-width: 500px;
       width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
       position: relative;
       animation: popupSlideIn 0.3s ease-out;
       box-shadow: 0 20px 60px rgba(108, 46, 255, 0.3);
+      box-sizing: border-box;
     }
 
     @keyframes popupSlideIn {
@@ -265,29 +358,119 @@
       border-left-color: #ff4757;
     }
 
-    @media (max-width: 600px) {
+    /* Popup Mobile Optimizations */
+    @media (max-width: 768px) {
       .popup-modal {
-        padding: 25px;
-        margin: 20px;
+        padding: 25px 20px;
+        margin: 15px;
+        width: calc(100% - 30px);
+        max-width: none;
       }
       
       .popup-title {
-        font-size: 1.2rem;
+        font-size: 1.3rem;
       }
       
       .popup-username {
         font-size: 1rem;
+        margin-bottom: 25px;
       }
 
       .gmonad-label {
-        font-size: 1.2rem;
+        font-size: 1.3rem;
       }
 
       .gmonad-number {
-        font-size: 2.5rem;
+        font-size: 3rem;
       }
 
+      .stat-item {
+        padding: 10px 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
 
+      .stat-label {
+        font-size: 0.9rem;
+      }
+
+      .stat-value {
+        font-size: 1rem;
+        align-self: flex-end;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .popup-modal {
+        padding: 20px 15px;
+        margin: 10px;
+        width: calc(100% - 20px);
+        border-width: 2px;
+      }
+      
+      .popup-header {
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+      }
+      
+      .popup-title {
+        font-size: 1.1rem;
+      }
+      
+      .popup-close {
+        font-size: 1.5rem;
+        width: 25px;
+        height: 25px;
+      }
+      
+      .popup-username {
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+      }
+
+      .gmonad-main-display {
+        margin-bottom: 30px;
+      }
+
+      .gmonad-label {
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+      }
+
+      .gmonad-number {
+        font-size: 2.2rem;
+        margin-bottom: 8px;
+      }
+
+      .popup-stats {
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .stat-item {
+        padding: 8px 10px;
+        border-radius: 6px;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+      }
+
+      .stat-value {
+        font-size: 0.9rem;
+        margin-top: 2px;
+      }
+
+      .gmonad-count {
+        font-size: 1.1rem !important;
+      }
+
+      .popup-footer {
+        margin-top: 20px;
+        padding-top: 12px;
+        font-size: 0.8rem;
+      }
     }
 
     /* Counting Animation */
